@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f1b19">
+  <title>Магнит — что есть со скидкой</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23e21d2b'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Arial' font-weight='900' font-size='38' fill='white'%3EМ%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="На главную">
+        <span class="brand-mark">М</span>
+        <span class="brand-copy">
+          <strong>Магнит</strong>
+          <small>скидки, которые есть рядом</small>
+        </span>
+      </a>
+      <div class="top-actions">
+        <span class="live-pill"><span class="live-dot"></span> только мой магазин</span>
+        <button class="ghost-btn" id="refreshBtn" type="button" title="Обновить данные">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 4v5h5M4 13a8.1 8.1 0 0 0 15.5 2M20 20v-5h-5"/></svg>
+          <span>Обновить</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-glow"></div>
+        <div class="hero-noise"></div>
+        <div class="hero-top">
+          <div class="hero-copy">
+            <div class="eyebrow"><span></span> Проверка наличия · твой магазин</div>
+            <h1>Что реально есть<br>в твоём Магните</h1>
+            <p class="hero-sub">Скидки из Telegram — наличие в магазине и цена после скидки по данным сайта Магнита.</p>
+          </div>
+          <div class="discount-orb" aria-live="polite">
+            <span class="orb-kicker">скидка</span>
+            <strong id="heroDiscount">—</strong>
+            <small id="orbCaption">источника</small>
+          </div>
+        </div>
+
+        <div class="store-row">
+          <button class="store-chip store-chip-main" id="changeStoreBtn" type="button" title="Сменить магазин" aria-label="Сменить магазин">
+            <span class="chip-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            </span>
+            <span class="store-chip-copy"><small>Магазин · сменить</small><b id="storeName">Магазин не выбран</b></span>
+            <span class="chip-edit" aria-hidden="true">⌄</span>
+          </button>
+          <div class="store-chip"><small>Код</small><b id="shopCode">—</b></div>
+          <div class="store-chip"><small>Проверено</small><b id="checkedAt">—</b></div>
+        </div>
+
+        <div class="stats" id="stats" aria-label="Сводка проверки">
+          <div class="stat stat-buy"><span class="stat-dot"></span><small>Можно покупать</small><strong>—</strong></div>
+          <div class="stat stat-maybe"><span class="stat-dot"></span><small>Нужно проверить</small><strong>—</strong></div>
+          <div class="stat stat-out"><span class="stat-dot"></span><small>Нет в наличии</small><strong>—</strong></div>
+          <div class="stat stat-not_found"><span class="stat-dot"></span><small>Не найдено</small><strong>—</strong></div>
+        </div>
+      </section>
+
+      <section class="workspace" id="workspace">
+        <div class="toolbar">
+          <div class="filters" id="filters" role="tablist" aria-label="Фильтр по статусу"></div>
+          <button class="primary-btn" id="newCheckBtn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Новый список
+          </button>
+        </div>
+
+        <section class="empty-state" id="emptyState" hidden>
+          <div class="empty-art" aria-hidden="true">
+            <div class="receipt">
+              <span class="receipt-line wide"></span>
+              <span class="receipt-line"></span>
+              <span class="receipt-line short"></span>
+              <div class="receipt-total"><span>итого</span><b>−50%</b></div>
+            </div>
+            <div class="stamp">есть<br>в наличии</div>
+          </div>
+          <div class="empty-copy">
+            <div class="eyebrow light"><span></span> Пока пусто</div>
+            <h2>Пришли список —<br>покажу, что брать</h2>
+            <p>Выбери свой магазин, затем скинь скриншот списка или карточку «Покупка» в Telegram-бота либо вставь список прямо здесь. Проверю наличие и посчитаю цену после скидки.</p>
+            <div class="empty-actions">
+              <button class="primary-btn on-dark" id="emptyCheckBtn" type="button">Проверить список на сайте</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="items" id="items" aria-live="polite"></section>
+
+        <section class="checker" id="formSection" hidden>
+          <div class="checker-head">
+            <div>
+              <div class="eyebrow light"><span></span> Ручная проверка</div>
+              <h2>Проверить новый список</h2>
+              <p>Можно вставить текст или загрузить скриншот. Для списка без процента выбери скидку вручную.</p>
+            </div>
+            <button class="icon-close" id="closeFormBtn" type="button" aria-label="Закрыть форму">×</button>
+          </div>
+
+          <div class="checker-grid">
+            <div class="form-panel">
+              <div class="mode-tabs" role="tablist" aria-label="Способ ввода">
+                <button class="mode-btn active" data-mode="text" type="button" role="tab" aria-selected="true">Текст списка</button>
+                <button class="mode-btn" data-mode="image" type="button" role="tab" aria-selected="false">Скриншот</button>
+              </div>
+
+              <div class="mode-panel" id="modeText">
+                <label for="listText">Строки из списка</label>
+                <textarea id="listText" rows="7" spellcheck="false" placeholder="Пельмени Сибирская коллекция 700г | 81 ₽ | 19шт&#10;Корм для кошек Felix сухой 1,3 кг | 81 ₽ | 17шт&#10;Водоросли Sen Soy | 72 ₽ | 26шт"></textarea>
+                <p class="field-hint">Формат: <code>Название | цена ₽ | количество шт</code>. Можно вставить и текст карточки «Покупка» целиком.</p>
+              </div>
+
+              <div class="mode-panel" id="modeImage" hidden>
+                <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Загрузить скриншот">
+                  <input type="file" id="imageInput" accept="image/*" hidden>
+                  <span class="drop-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                  </span>
+                  <strong id="dropTitle">Перетащи скриншот сюда</strong>
+                  <span id="dropSub">или нажми, чтобы выбрать файл</span>
+                </div>
+                <p class="field-hint">Лучше всего — скриншот списка из бота. Для карточки «Покупка» скидка обычно определяется сама.</p>
+              </div>
+
+              <div class="form-controls">
+                <div class="discount-field">
+                  <label for="discountSelect">Скидка</label>
+                  <div class="select-wrap">
+                    <select id="discountSelect">
+                      <option value="50" selected>50%</option>
+                      <option value="30">30%</option>
+                      <option value="40">40%</option>
+                      <option value="70">70%</option>
+                      <option value="0">Без скидки</option>
+                    </select>
+                  </div>
+                </div>
+                <button class="primary-btn" id="submitBtn" type="button">
+                  Проверить в Магните
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </button>
+              </div>
+              <div class="form-error" id="formError" hidden></div>
+            </div>
+
+            <aside class="checker-aside">
+              <div class="aside-card">
+                <div class="aside-num">01</div>
+                <h3>Наличие — по вашему магазину</h3>
+                <p>Проверяется выбранный магазин — его можно сменить в шапке. Наличие на сайте — ориентир, а не гарантия полки.</p>
+              </div>
+              <div class="aside-card">
+                <div class="aside-num">02</div>
+                <h3>Цена после скидки — расчёт</h3>
+                <p>Показываем текущую цену Магнита и умножаем на скидку источника. Если цена «по карте» — нужна карта Магнит Плюс.</p>
+              </div>
+              <div class="aside-card">
+                <div class="aside-num">03</div>
+                <h3>Сомнительные совпадения — отдельно</h3>
+                <p>Похожие товары не попадают в «можно покупать». Для точности пришли карточку «Покупка» из бота.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="how">
+          <div class="how-head">
+            <div class="eyebrow light"><span></span> Как это работает</div>
+            <h2>Меньше кликов,<br>больше понятных решений</h2>
+          </div>
+          <div class="how-grid">
+            <div class="how-card">
+              <span class="how-index">1</span>
+              <h3>Скинь список</h3>
+              <p>Скриншот из Telegram-бота, карточку «Покупка» или просто текст. Скидка — в подписи или на кнопке.</p>
+            </div>
+            <div class="how-card">
+              <span class="how-index">2</span>
+              <h3>Сверяю с Магнитом</h3>
+              <p>Ищу товар в каталоге твоего магазина: бренд, вес, вкус, фасовка. Смотрю наличие и текущую цену.</p>
+            </div>
+            <div class="how-card">
+              <span class="how-index">3</span>
+              <h3>Отдаю сводку</h3>
+              <p>Зелёным — что можно покупать. Жёлтым — что стоит проверить. Красным — чего сейчас нет.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-brand"><span class="brand-mark small">М</span><span>Личный помощник по скидкам Магнита</span></div>
+      <p id="disclaimer">Цена после скидки — расчёт от текущей цены Магнита. Наличие и итоговая цена на кассе могут отличаться. Данные — с сайта magnit.ru.</p>
+    </footer>
+  </div>
+
+  <div class="busy-overlay" id="busyOverlay" hidden>
+    <div class="busy-card" role="status" aria-live="polite">
+      <div class="spinner"><span></span><span></span><span></span></div>
+      <strong>Проверяю наличие в Магните</strong>
+      <p>Обычно это занимает 15–30 секунд. Не закрывай страницу.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="storeModal" hidden>
+    <div class="modal-backdrop" id="storeModalBackdrop"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="storeModalTitle">
+      <button class="modal-close" id="storeModalClose" type="button" aria-label="Закрыть">×</button>
+      <div class="eyebrow light"><span></span> Магазин Магнита</div>
+      <h2 id="storeModalTitle">Выбери магазин</h2>
+      <p class="modal-sub">Напиши улицу и дом — покажу подходящие магазины. Наличие и цены считаются именно по выбранному магазину.</p>
+      <div class="current-store-line">Сейчас: <b id="modalCurrentStore">—</b></div>
+      <form class="store-search" id="storeSearchForm">
+        <input id="storeSearchInput" type="search" placeholder="Например: Примерная 10 к 1" autocomplete="off" aria-label="Адрес магазина">
+        <button class="primary-btn" type="submit" id="storeSearchBtn">Найти</button>
+      </form>
+      <div class="store-results" id="storeResults"></div>
+      <div class="store-search-error" id="storeSearchError" hidden></div>
+      <details class="store-code-details">
+        <summary>Знаю код или ссылку Магнита</summary>
+        <div class="store-code-row">
+          <input id="storeCodeInput" type="text" placeholder="123456 или ссылка с shopCode=…" autocomplete="off" aria-label="Код или ссылка магазина">
+          <button class="secondary-btn" id="storeCodeBtn" type="button">Применить</button>
+        </div>
+        <p class="store-code-hint">Адрес при этом может не определиться, а формат — не подтвердиться. Для точной проверки лучше выбрать магазин по адресу.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="alert" hidden></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

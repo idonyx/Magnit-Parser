@@ -1,1 +1,25 @@
-# placeholder
+# Секреты и локальные данные
+.env
+.env.*
+!.env.example
+data/
+research/
+tests/_tmp/
+*.log
+
+# Внутренние заметки разработки (не для публикации)
+HANDOFF.md
+AGENTS.md
+
+# Python / окружение
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+vendor/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
